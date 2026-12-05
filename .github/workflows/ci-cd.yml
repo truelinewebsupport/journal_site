@@ -37,11 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Report only for now: the codebase has existing lint errors.
-      # Once they are fixed, delete "continue-on-error" to make lint block deploys.
-      - name: Lint (report only)
+      # Lint errors fail CI and block the deploy (warnings are reported but allowed)
+      - name: Lint
         run: npx eslint .
-        continue-on-error: true
 
       - name: Production build
         run: npm run build

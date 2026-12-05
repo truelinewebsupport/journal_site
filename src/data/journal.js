@@ -121,7 +121,6 @@ export const editorialBoard = [
     institution: "University of Jaffna",
     location: "Jaffna, Sri Lanka",
     affiliation: "Department of Physics, Faculty of Science, University of Jaffna, Jaffna, Sri Lanka",
-    email: "pathmathas@univ.jfn.ac.lk",
     focus: "Medical Physics, Radiation Dosimetry, Computational Modelling",
     expertise: [
       "Medical Physics",
@@ -161,8 +160,7 @@ export const editorialBoard = [
     institution: "Liceo de Pulilan Colleges, Inc.",
     location: "Pulilan, Bulacan, Philippines",
     affiliation: "Academic Affairs / Research and Development, Liceo de Pulilan Colleges, Inc., Pulilan, Bulacan, Philippines",
-    email: "dennisdejesus035@gmail.com",
-    whatsapp: "+69433053651", // as provided; Philippine numbers start with +63, confirm before use
+    // Personal email and phone are intentionally not stored here: this file is sent to every visitor's browser
     focus: "Education, Academic Affairs, Research and Development",
     qualifications: [
       "MAEd (Master of Arts in Education)",

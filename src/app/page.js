@@ -93,7 +93,7 @@ export default function Home() {
               Call for Papers - Inaugural Issue
             </div>
             <h2 className="text-3xl font-semibold md:text-4xl font-serif text-slate-900 tracking-tight leading-tight">
-              "AI-Driven Innovation across Science and Technology"
+              &ldquo;AI-Driven Innovation across Science and Technology&rdquo;
             </h2>
             <p className="text-black text-base md:text-lg leading-relaxed">
               Submit your original research by <span className="text-slate-950 font-semibold">01.06.2026</span> and benefit from a <span className="text-emerald-600 font-bold underline decoration-emerald-200 decoration-4 underline-offset-4">publication fee waiver</span>. 

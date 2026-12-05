@@ -1406,7 +1406,7 @@ export default function AdminPage() {
                                                 </div>
                                                 {rev.comments && (
                                                     <div className="mt-1 text-[10px] text-slate-600 bg-white p-1.5 rounded border border-slate-100 italic">
-                                                        "{rev.comments}"
+                                                        &ldquo;{rev.comments}&rdquo;
                                                     </div>
                                                 )}
                                            </div>
@@ -1712,7 +1712,7 @@ export default function AdminPage() {
                 </svg>
               </div>
               <h3 className="text-lg font-semibold text-slate-900">No inquiries found</h3>
-              <p className="text-slate-500 max-w-xs mx-auto mt-1">When users submit the "Send an Inquiry" form, those messages will appear here.</p>
+              <p className="text-slate-500 max-w-xs mx-auto mt-1">When users submit the &ldquo;Send an Inquiry&rdquo; form, those messages will appear here.</p>
             </div>
           ) : (
             <div className="grid gap-6">
@@ -1749,7 +1749,7 @@ export default function AdminPage() {
                         <svg className="absolute -top-3 left-6 w-6 h-6 text-slate-100" fill="currentColor" viewBox="0 0 24 24">
                           <path d="M12 0l-2 4h4l-2-4z" />
                         </svg>
-                        <p className="text-slate-700 text-sm italic leading-relaxed whitespace-pre-wrap">"{inquiry.message}"</p>
+                        <p className="text-slate-700 text-sm italic leading-relaxed whitespace-pre-wrap">&ldquo;{inquiry.message}&rdquo;</p>
                       </div>
                     </div>
 

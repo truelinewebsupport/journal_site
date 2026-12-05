@@ -34,7 +34,8 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const pubDate = article.publishedDate ? new Date(article.publishedDate) : new Date();
+  // Without a stored date, leave the date tags out rather than claiming today's date
+  const pubDate = article.publishedDate ? new Date(article.publishedDate) : null;
   const pdfUrl = article.pdfUrl
   ? article.pdfUrl.startsWith("http")
     ? article.pdfUrl
@@ -53,13 +54,13 @@ export async function generateMetadata({ params }) {
       description: article.abstract,
       type: 'article',
       authors: authorsList,
-      publishedTime: pubDate.toISOString(),
+      ...(pubDate && { publishedTime: pubDate.toISOString() }),
     },
     // Google Scholar (Highwire Press) Metadata
     other: {
       citation_title: article.title,
       citation_author: authorsList, // Next.js handles arrays by creating multiple tags
-      citation_publication_date: pubDate.toISOString().split('T')[0], // YYYY-MM-DD
+      ...(pubDate && { citation_publication_date: pubDate.toISOString().split('T')[0] }), // YYYY-MM-DD
       citation_journal_title: journalInfo.title,
       citation_volume: article.issue?.match(/Vol (\d+)/)?.[1] || "1",
       citation_issue: article.issue?.match(/Issue (\d+)/)?.[1] || "1",
@@ -285,21 +286,6 @@ export default async function ArticlePage({ params }) {
                   </button>
                 )}
               </div>
-
-               {/* Metrics Widget - Spacer for now */}
-               <div className="rounded-2xl border border-slate-100 bg-slate-50 p-5">
-                   <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">Article Metrics</h3>
-                   <div className="grid grid-cols-2 gap-4">
-                       <div className="text-center">
-                           <div className="text-xl font-bold text-slate-900">{Math.floor(Math.random() * 500) + 50}</div>
-                           <div className="text-[10px] text-slate-500 font-medium">Views</div>
-                       </div>
-                       <div className="text-center">
-                           <div className="text-xl font-bold text-slate-900">{Math.floor(Math.random() * 50)}</div>
-                           <div className="text-[10px] text-slate-500 font-medium">Downloads</div>
-                       </div>
-                   </div>
-               </div>
 
                {/* Journal Info Widget */}
                <div className="rounded-2xl border border-slate-100 bg-white p-5 text-center">
