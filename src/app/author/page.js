@@ -91,6 +91,9 @@ function AuthorPageContent() {
         case 'revision_required':
              statusMatch = article.status === 'revision_required';
              break;
+        case 'proofreading':
+             statusMatch = article.status === 'proofreading';
+             break;
         default:
             statusMatch = false;
     }
@@ -119,6 +122,7 @@ function AuthorPageContent() {
           case 'published': return 'Published';
           case 'rejected': return 'Declined';
           case 'revision_required': return 'Revisions requested';
+          case 'proofreading': return 'Final proofreading';
           default: return 'Submissions';
       }
   }

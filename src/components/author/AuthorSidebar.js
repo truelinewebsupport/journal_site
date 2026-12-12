@@ -4,6 +4,7 @@ export default function AuthorSidebar({ articles = [], currentFilter, onFilterCh
   const counts = {
     active: safeArticles.filter(a => a.status !== 'published' && a.status !== 'rejected').length,
     revisionsRequested: safeArticles.filter(a => a.status === 'revision_required').length,
+    proofreading: safeArticles.filter(a => a.status === 'proofreading').length,
     revisionsSubmitted: 0,
     incomplete: 0,
     scheduled: 0,
@@ -14,6 +15,7 @@ export default function AuthorSidebar({ articles = [], currentFilter, onFilterCh
   const navItems = [
     { id: 'active', label: 'Active submissions', count: counts.active },
     { id: 'revision_required', label: 'Revisions requested', count: counts.revisionsRequested },
+    { id: 'proofreading', label: 'Final proofreading', count: counts.proofreading },
     { id: 'revisions_submitted', label: 'Revisions submitted', count: counts.revisionsSubmitted },
     { id: 'incomplete', label: 'Incomplete submissions', count: counts.incomplete },
     { id: 'scheduled', label: 'Scheduled for publication', count: counts.scheduled },
