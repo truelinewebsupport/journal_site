@@ -64,6 +64,7 @@ export default function SubmissionsTable({ articles }) {
                            article.status === 'published' ? 'bg-green-500' :
                            article.status === 'rejected' ? 'bg-red-500' :
                            article.status === 'revision_required' ? 'bg-amber-500' :
+                           article.status === 'proofreading' ? 'bg-teal-500' :
                            'bg-purple-500'
                        }`}></span>
                         <span className="text-sm text-slate-700 capitalize">
@@ -78,6 +79,10 @@ export default function SubmissionsTable({ articles }) {
                   {article.status === 'revision_required' ? (
                     <Link href={`/author/submission/${article._id}`} className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-500">
                       Submit Revision {(article.revisionNumber || 0) + 1}
+                    </Link>
+                  ) : article.status === 'proofreading' && article.proofs?.[article.proofs.length - 1]?.status === 'awaiting_author' ? (
+                    <Link href={`/author/proofreading/${article._id}`} className="rounded-md bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500">
+                      Complete Proofreading
                     </Link>
                   ) : (
                     <Link href={`/author/submission/${article._id}`} className="text-emerald-600 hover:text-emerald-800 hover:underline">

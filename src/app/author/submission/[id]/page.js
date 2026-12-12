@@ -3,7 +3,9 @@
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useParams } from "next/navigation";
 import AuthorHeader from "@/components/author/AuthorHeader";
+import Link from "next/link";
 import RevisionBadge, { fileUrl, revisionLabel } from "@/components/RevisionBadge";
+import { latestProof } from "@/components/Proofreading";
 
 const authorName = (author) =>
   typeof author === "string"
@@ -300,6 +302,7 @@ function SubmissionDetailsContent() {
                   article.status === "published" ? "bg-green-100 text-green-800" :
                   article.status === "rejected" ? "bg-red-100 text-red-800" :
                   awaitingRevision ? "bg-orange-100 text-orange-800" :
+                  article.status === "proofreading" ? "bg-teal-100 text-teal-800" :
                   "bg-blue-100 text-blue-800"
                 }`}
               >
@@ -315,6 +318,22 @@ function SubmissionDetailsContent() {
           {justSubmitted && (
             <div className="bg-emerald-50 px-6 py-4 border-b border-emerald-100 text-sm text-emerald-800">
               {revisionLabel(article)} submitted successfully. The editorial office has been notified.
+            </div>
+          )}
+
+          {article.proofs?.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-teal-100 bg-teal-50 px-6 py-4">
+              <p className="text-sm text-teal-900">
+                {article.status === "proofreading" && latestProof(article)?.status === "awaiting_author"
+                  ? "Your paper is ready for final proofreading. Please check the editor's points before it is published."
+                  : "Final proofreading for this paper."}
+              </p>
+              <Link
+                href={`/author/proofreading/${article._id}`}
+                className="rounded-md bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500"
+              >
+                {article.status === "proofreading" && latestProof(article)?.status === "awaiting_author" ? "Complete Proofreading" : "View proofreading"}
+              </Link>
             </div>
           )}
 

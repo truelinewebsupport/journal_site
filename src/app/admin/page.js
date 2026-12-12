@@ -11,6 +11,9 @@ import {
 import Loader from "@/components/Loader";
 import PosterNotification from "@/components/PosterNotification";
 import RevisionBadge, { fileUrl } from "@/components/RevisionBadge";
+import { PROOF_FIELD_LABELS, PROOF_FIELDS, ProofRound, ProofStatusBadge, latestProof } from "@/components/Proofreading";
+
+const emptyProofItem = () => ({ field: "title", requestedBy: "editor", instruction: "" });
 
 export default function AdminPage() {
   const [articles, setArticles] = useState([]);
@@ -598,6 +601,14 @@ export default function AdminPage() {
   const [sendBackModalOpen, setSendBackModalOpen] = useState(false);
   const [sendBackMessage, setSendBackMessage] = useState("");
 
+  // Final proofreading (admin sends points; the author may change only those parts)
+  const [proofModalOpen, setProofModalOpen] = useState(false);
+  const [proofArticle, setProofArticle] = useState(null);
+  const [proofItems, setProofItems] = useState([emptyProofItem()]);
+  const [proofMessage, setProofMessage] = useState("");
+  const [proofDueDate, setProofDueDate] = useState("");
+  const [proofFile, setProofFile] = useState(null);
+
   const openSendBackModal = (article) => {
       setCurrentArticle(article);
       setSendBackMessage(article.reviewerComments || "");
@@ -635,6 +646,85 @@ export default function AdminPage() {
         setActionLoading(false);
     }
   }
+
+  const openProofModal = (article) => {
+    setProofArticle(article);
+    setProofItems([emptyProofItem()]);
+    setProofMessage("");
+    setProofDueDate("");
+    setProofFile(null);
+    setProofModalOpen(true);
+  };
+
+  const updateProofItem = (idx, key, value) =>
+    setProofItems((items) => items.map((item, i) => (i === idx ? { ...item, [key]: value } : item)));
+
+  const handleSendProof = async () => {
+    const items = proofItems.map((i) => ({ ...i, instruction: i.instruction.trim() }));
+    if (items.length === 0 || items.some((i) => !i.instruction)) {
+      setToast({ message: "Every point needs an instruction for the author", type: "error" });
+      return;
+    }
+    const formData = new FormData();
+    formData.append("items", JSON.stringify(items));
+    formData.append("message", proofMessage);
+    if (proofDueDate) formData.append("dueDate", proofDueDate);
+    if (proofFile) formData.append("proofFile", proofFile);
+
+    setActionLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/articles/${proofArticle._id}/proof`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+        credentials: "include",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to send the proof");
+      setToast({ message: "Proof sent to the author", type: "success" });
+      setProofModalOpen(false);
+      if (currentArticle?._id === data._id) {
+        setCurrentArticle(data);
+        setStatusUpdate(data.status);
+      }
+      fetchArticles();
+    } catch (err) {
+      setToast({ message: err.message, type: "error" });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // action: "approve" (back to Accepted, ready to publish) or "cancel"
+  const handleProofDecision = async (article, action) => {
+    const question = action === "approve"
+      ? "Approve the author's proof corrections? The paper goes back to Accepted and can be published."
+      : "Cancel this proofreading round? The paper goes back to Accepted. Corrections the author already returned stay in the paper.";
+    if (!confirm(question)) return;
+
+    setActionLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/articles/${article._id}/proof/${action}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "Failed to update proofreading");
+      setToast({ message: action === "approve" ? "Proof approved: paper is ready to publish" : "Proofreading cancelled", type: "success" });
+      if (currentArticle?._id === data._id) {
+        setCurrentArticle(data);
+        setStatusUpdate(data.status);
+      }
+      fetchArticles();
+    } catch (err) {
+      setToast({ message: err.message, type: "error" });
+    } finally {
+      setActionLoading(false);
+    }
+  };
 
   const openReviewModal = (article) => {
     markViewed(article._id);
@@ -1067,6 +1157,7 @@ export default function AdminPage() {
       { id: 'under_review', label: 'Under Review' },
       { id: 'revision_required', label: 'Revision Required' },
       { id: 'accepted', label: 'Accepted' },
+      { id: 'proofreading', label: 'Proofreading' },
       { id: 'published', label: 'Published' },
       { id: 'rejected', label: 'Rejected' },
   ];
@@ -1333,6 +1424,7 @@ export default function AdminPage() {
                           submission.status === 'published' ? 'bg-green-100 text-green-700' :
                           submission.status === 'rejected' ? 'bg-red-100 text-red-700' :
                           submission.status === 'revision_required' ? 'bg-orange-100 text-orange-700' :
+                          submission.status === 'proofreading' ? 'bg-teal-100 text-teal-700' :
                           'bg-white text-slate-700'}`}>
                         {submission.status.replace('_', ' ')}
                       </span>
@@ -1340,6 +1432,9 @@ export default function AdminPage() {
                     <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 flex items-center gap-2">
                       <span className="text-slate-900 bg-slate-200 px-1.5 py-0.5 rounded">{submission.manuscriptId || 'NO ID'}</span>
                       <RevisionBadge article={submission} className="normal-case tracking-normal" />
+                      {submission.status === 'proofreading' && (
+                        <ProofStatusBadge proof={latestProof(submission)} className="normal-case tracking-normal" />
+                      )}
                       {attentionById[submission._id] && (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 normal-case tracking-normal">
                           ⚠ Not viewed for {attentionById[submission._id].daysWaiting} days
@@ -1470,6 +1565,12 @@ export default function AdminPage() {
                           }} />
                           <ActionButton label="Review & Update" onClick={() => openReviewModal(submission)} />
                           <ActionButton label="Send back to author" onClick={() => openSendBackModal(submission)} variant="outline" />
+                          {submission.status === 'accepted' && (
+                              <ActionButton label="Send for proofreading" onClick={() => openProofModal(submission)} />
+                          )}
+                          {submission.status === 'proofreading' && latestProof(submission)?.status === 'returned' && (
+                              <ActionButton label="Review proof corrections" onClick={() => openReviewModal(submission)} />
+                          )}
                           <ActionButton label={submission.doi ? "Edit DOI" : "Assign DOI"} onClick={() => handleGenerateDOI(submission._id, submission.doi)} />
                           {submission.status === 'published' && (
                               <ActionButton label="Download CrossRef XML" onClick={() => handleDownloadCrossRefXML(submission._id, submission.title)} />
@@ -1488,6 +1589,7 @@ export default function AdminPage() {
                               
                               // We check if acceptedCount < 3.
                               // Note: If admins want to override, they can use 'Review & Update' to force status, but this button enforces the rule.
+                              if (submission.status === 'proofreading') missingSteps.push("Finish or cancel proofreading first");
                               if (acceptedCount < 2) missingSteps.push(`Need at least 2 accepted reviews (Current: ${acceptedCount})`);
 
                               if (!submission.doi) missingSteps.push("DOI must be generated");
@@ -1974,6 +2076,124 @@ export default function AdminPage() {
       )}
       
       {/* Send Back To Author Modal */}
+      {/* Send for Proofreading Modal */}
+      {proofModalOpen && proofArticle && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4">
+              <div className="w-full max-w-2xl rounded-2xl bg-white p-6 max-h-[90vh] overflow-y-auto">
+                  <h2 className="text-xl font-bold text-slate-900">
+                      {proofArticle.proofs?.length ? `Send proof round ${proofArticle.proofs.length + 1}` : "Send for final proofreading"}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-600">
+                      {proofArticle.manuscriptId} · {proofArticle.title}
+                  </p>
+                  <p className="mt-3 rounded-lg bg-teal-50 p-3 text-xs text-teal-900">
+                      List each correction the editor or reviewers want. Each point names one part of the paper; the author
+                      can change <strong>only</strong> the parts named here and must reply to every point.
+                      Use &quot;Other (reply only)&quot; for questions that need an answer but no change.
+                  </p>
+
+                  <div className="mt-4 space-y-3">
+                      {proofItems.map((item, idx) => (
+                          <div key={idx} className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                              <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-semibold text-slate-700">Point {idx + 1}</span>
+                                  <select
+                                      value={item.field}
+                                      onChange={(e) => updateProofItem(idx, "field", e.target.value)}
+                                      className="rounded-md border border-slate-300 px-2 py-1 text-sm"
+                                  >
+                                      {PROOF_FIELDS.map((f) => <option key={f} value={f}>{PROOF_FIELD_LABELS[f]}</option>)}
+                                  </select>
+                                  <select
+                                      value={item.requestedBy}
+                                      onChange={(e) => updateProofItem(idx, "requestedBy", e.target.value)}
+                                      className="rounded-md border border-slate-300 px-2 py-1 text-sm"
+                                  >
+                                      <option value="editor">Requested by editor</option>
+                                      <option value="reviewer">Requested by reviewer</option>
+                                  </select>
+                                  {proofItems.length > 1 && (
+                                      <button
+                                          type="button"
+                                          onClick={() => setProofItems((items) => items.filter((_, i) => i !== idx))}
+                                          className="ml-auto text-xs text-red-600 hover:underline"
+                                      >
+                                          Remove
+                                      </button>
+                                  )}
+                              </div>
+                              <textarea
+                                  rows={2}
+                                  value={item.instruction}
+                                  onChange={(e) => updateProofItem(idx, "instruction", e.target.value)}
+                                  maxLength={2000}
+                                  className="mt-2 block w-full rounded-lg border border-slate-300 p-2 text-sm"
+                                  placeholder="What should the author check or correct?"
+                              />
+                          </div>
+                      ))}
+                      {proofItems.length < 30 && (
+                          <button
+                              type="button"
+                              onClick={() => setProofItems((items) => [...items, emptyProofItem()])}
+                              className="text-sm font-semibold text-teal-700 hover:underline"
+                          >
+                              + Add point
+                          </button>
+                      )}
+                  </div>
+
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                      <label className="block text-sm font-medium text-slate-700">
+                          Proof file (optional)
+                          <input
+                              type="file"
+                              accept=".pdf,.doc,.docx"
+                              onChange={(e) => setProofFile(e.target.files?.[0] || null)}
+                              className="mt-1 block w-full text-xs text-slate-600"
+                          />
+                      </label>
+                      <label className="block text-sm font-medium text-slate-700">
+                          Reply by (optional)
+                          <input
+                              type="date"
+                              value={proofDueDate}
+                              onChange={(e) => setProofDueDate(e.target.value)}
+                              className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+                          />
+                      </label>
+                  </div>
+                  <label className="mt-4 block text-sm font-medium text-slate-700">
+                      Message to the author (optional)
+                      <textarea
+                          rows={3}
+                          value={proofMessage}
+                          onChange={(e) => setProofMessage(e.target.value)}
+                          maxLength={5000}
+                          className="mt-1 block w-full rounded-lg border border-slate-300 p-2 text-sm"
+                      />
+                  </label>
+
+                  <div className="mt-6 flex justify-end gap-3">
+                      <button
+                          type="button"
+                          onClick={() => setProofModalOpen(false)}
+                          className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                          Cancel
+                      </button>
+                      <button
+                          type="button"
+                          onClick={handleSendProof}
+                          className="rounded-full bg-teal-600 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-500"
+                      >
+                          Send to author
+                      </button>
+                  </div>
+              </div>
+          </div>
+      )}
+
       {sendBackModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
               <div className="w-full max-w-lg rounded-2xl bg-white p-6">
@@ -2121,6 +2341,43 @@ export default function AdminPage() {
                     ))}
                   </div>
                 )}
+
+                {(currentArticle.proofs?.length > 0 || currentArticle.status === 'accepted') && (
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                      Final Proofreading <ProofStatusBadge proof={latestProof(currentArticle)} />
+                    </h3>
+                    {currentArticle.status === 'accepted' && (
+                      <button
+                        type="button"
+                        onClick={() => openProofModal(currentArticle)}
+                        className="rounded-full bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-500"
+                      >
+                        Send for proofreading
+                      </button>
+                    )}
+                    {currentArticle.status === 'proofreading' && (
+                      <div className="flex flex-wrap gap-2">
+                        {latestProof(currentArticle)?.status === 'returned' && (
+                          <>
+                            <button type="button" onClick={() => handleProofDecision(currentArticle, 'approve')} className="rounded-full bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500">
+                              Approve corrections
+                            </button>
+                            <button type="button" onClick={() => openProofModal(currentArticle)} className="rounded-full border border-teal-300 bg-white px-4 py-2 text-xs font-semibold text-teal-800 hover:bg-teal-50">
+                              Send another round
+                            </button>
+                          </>
+                        )}
+                        <button type="button" onClick={() => handleProofDecision(currentArticle, 'cancel')} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                          Cancel proofreading
+                        </button>
+                      </div>
+                    )}
+                    {[...(currentArticle.proofs || [])].reverse().map((p) => (
+                      <ProofRound key={p.number} proof={p} />
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-4">
@@ -2136,6 +2393,7 @@ export default function AdminPage() {
                     <option value="under_review">Under Review</option>
                     <option value="revision_required">Revision Required</option>
                     <option value="accepted">Accepted</option>
+                    {currentArticle.status === 'proofreading' && <option value="proofreading">Proofreading</option>}
                     <option value="published">Published</option>
                     <option value="rejected">Rejected</option>
                   </select>
