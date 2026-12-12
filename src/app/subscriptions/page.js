@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+const subscribeNoop = () => () => {};
+const readHasToken = () => !!localStorage.getItem("token");
+const serverHasToken = () => null; // unknown until the page runs in the browser
+
 export default function SubscriptionsPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true);
+  const hasToken = useSyncExternalStore(subscribeNoop, readHasToken, serverHasToken);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-    } else {
-        setLoading(false);
-    }
-  }, [router]);
+    if (hasToken === false) router.push("/login");
+  }, [hasToken, router]);
 
-    if (loading) {
+    if (!hasToken) {
         return <div className="flex min-h-screen items-center justify-center">Loading...</div>;
     }
 
@@ -44,7 +43,7 @@ export default function SubscriptionsPage() {
         </h1>
         
         <p className="mt-4 text-lg text-slate-600">
-          We're working hard to bring you subscription and purchase features.
+          We&rsquo;re working hard to bring you subscription and purchase features.
         </p>
 
         {/* Feature Preview Cards */}

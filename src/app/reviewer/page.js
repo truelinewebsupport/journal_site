@@ -6,6 +6,7 @@ import ReviewerHeader from "@/components/reviewer/ReviewerHeader";
 import ReviewerSidebar from "@/components/reviewer/ReviewerSidebar";
 import Loader from "@/components/Loader";
 import PosterNotification from "@/components/PosterNotification";
+import RevisionBadge, { fileUrl } from "@/components/RevisionBadge";
 
 export default function ReviewerPage() {
   const [articles, setArticles] = useState([]);
@@ -227,9 +228,29 @@ export default function ReviewerPage() {
                                               <span className="mr-2 font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">{article.manuscriptId || 'NO ID'}</span>
                                               Assigned: {new Date(article.createdAt).toLocaleDateString()}
                                          </span>
+                                         <RevisionBadge article={article} />
                                      </div>
                                      <h3 className="text-lg font-semibold text-slate-900">{article.title}</h3>
                                      <p className="text-sm text-slate-600 line-clamp-2 max-w-2xl">{article.abstract}</p>
+                                     {(() => {
+                                         const latest = article.revisions?.[article.revisions.length - 1];
+                                         if (!latest || displayStatus === 'invited' || displayStatus === 'declined') return null;
+                                         return (
+                                             <div className="max-w-2xl rounded-lg border border-violet-200 bg-violet-50/50 p-3 text-sm">
+                                                 <div className="font-semibold text-violet-800">
+                                                     Author&apos;s response (Revision {latest.number}, {new Date(latest.submittedAt).toLocaleDateString()})
+                                                 </div>
+                                                 {latest.responseText && (
+                                                     <p className="mt-1 whitespace-pre-wrap text-slate-700 line-clamp-6">{latest.responseText}</p>
+                                                 )}
+                                                 {latest.responseLetterUrl && (
+                                                     <a href={fileUrl(latest.responseLetterUrl)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs font-semibold text-sky-600 hover:underline">
+                                                         View response letter
+                                                     </a>
+                                                 )}
+                                             </div>
+                                         );
+                                     })()}
                                  </div>
                                  
                                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
@@ -254,7 +275,7 @@ export default function ReviewerPage() {
                                          <>
                                             {article.coverLetterUrl && (
                                                 <a 
-                                                href={`${process.env.NEXT_PUBLIC_API_URL}/${article.coverLetterUrl}`}
+                                                href={fileUrl(article.coverLetterUrl)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
@@ -264,12 +285,12 @@ export default function ReviewerPage() {
                                             )}
                                             {article.manuscriptUrl && (
                                                 <a 
-                                                href={`${process.env.NEXT_PUBLIC_API_URL}/${article.manuscriptUrl}`}
+                                                href={fileUrl(article.manuscriptUrl)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50"
                                                 >
-                                                    View Manuscript
+                                                    View Manuscript{article.revisionNumber > 0 ? ` (Revision ${article.revisionNumber})` : ''}
                                                 </a>
                                             )}
                                             <button 
@@ -296,6 +317,7 @@ export default function ReviewerPage() {
                   <h2 className="text-xl font-bold text-slate-900">Submit Review</h2>
                   <p className="mt-1 text-sm text-slate-500">
                       For: {selectedArticle?.title}
+                      {selectedArticle?.revisionNumber > 0 && ` (Revision ${selectedArticle.revisionNumber})`}
                   </p>
 
                   <div className="mt-6 space-y-4">

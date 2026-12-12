@@ -201,8 +201,9 @@ function CurrentIssueContent() {
                          };
                          const paperSlug = getSlug(paper);
                          const isExpanded = expandedAbstracts[paperId];
-                         const pubDate = paper.publishedDate ? new Date(paper.publishedDate) : new Date();
-                         const dateStr = pubDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                         const dateStr = paper.publishedDate
+                           ? new Date(paper.publishedDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+                           : null;
                          
                          return (
                         <div key={paperId} className="group relative flex gap-4 border-b border-slate-100 pb-8 last:border-0 pl-4">
@@ -213,8 +214,12 @@ function CurrentIssueContent() {
                                      <span className="text-xs font-medium uppercase text-slate-500 tracking-wide">Research article</span>
                                      <span className="text-xs text-slate-400">•</span>
                                      <span className="text-xs text-slate-500">Article {paper.articleNumber || idx + 1}</span>
-                                     <span className="text-xs text-slate-400">•</span>
-                                     <span className="text-xs text-slate-500">{dateStr}</span>
+                                     {dateStr && (
+                                       <>
+                                         <span className="text-xs text-slate-400">•</span>
+                                         <span className="text-xs text-slate-500">{dateStr}</span>
+                                       </>
+                                     )}
                                 </div>
                                 
                                 <Link href={`/article/${paperSlug}`}>

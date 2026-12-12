@@ -142,15 +142,72 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 mb-4 font-serif">Associate Editors</h3>
-              <div className="h-48 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-center p-6">
-                <div className="text-emerald-600 font-bold uppercase tracking-widest text-xs mb-2">Coming Soon</div>
-                <p className="text-slate-700 text-sm">We are currently finalizing our board of Associate Editors.</p>
-              </div>
-            </div>
+          {/* Associate Editors: compact list, grouped by subject section */}
+          <div className="mt-10">
+            <h3 className="text-sm font-bold uppercase tracking-[0.3em] text-slate-900 mb-4">Associate Editors</h3>
+            {(() => {
+              const associates = editorialBoard.filter(m => m.role === "Associate Editor");
+              if (associates.length === 0) {
+                return <p className="text-sm text-slate-700">We are currently finalizing our board of Associate Editors.</p>;
+              }
+              const sections = [...new Set(associates.map(m => m.section || "General"))];
+              return sections.map(section => (
+                <div key={section} className="mb-6">
+                  <div className="text-xs font-semibold uppercase tracking-widest text-emerald-700 mb-2">{section}</div>
+                  <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-slate-50">
+                    {associates.filter(m => (m.section || "General") === section).map(m => (
+                      <li key={m.name} className="px-4 py-3">
+                        <details className="group">
+                          <summary className="flex cursor-pointer list-none items-center gap-3 text-sm text-slate-800">
+                            {m.photo && (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={m.photo} alt={m.name} width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-slate-200" />
+                            )}
+                            <span>
+                              <span className="font-bold text-sky-800">{m.name}</span>{" "}
+                              <span>({[m.institution, m.location].filter(Boolean).join(", ") || m.affiliation})</span>
+                              {m.subject && <span className="ml-2 text-xs text-slate-500">· {m.subject}</span>}
+                              <span className="ml-2 text-xs text-emerald-700 group-open:hidden">Profile ▸</span>
+                            </span>
+                          </summary>
+                          <div className="mt-3 flex flex-col gap-4 sm:flex-row">
+                          {m.photo && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={m.photo} alt={m.name} width={128} height={128} className="h-32 w-32 shrink-0 rounded-2xl object-cover ring-1 ring-slate-200" />
+                          )}
+                          <div className="space-y-2 border-l-2 border-sky-500 pl-4 text-sm text-slate-700">
+                            <div>
+                              <span className="font-semibold">{m.boardTitle || m.role}</span>
+                              {m.subject && <> – {m.subject}</>}
+                            </div>
+                            {m.designation && <div>{m.designation}, {m.department}</div>}
+                            {m.affiliation && <div><span className="font-semibold">Affiliation:</span> {m.affiliation}</div>}
+                            {m.expertise?.length > 0 && (
+                              <div><span className="font-semibold">Expertise:</span> {m.expertise.join(" · ")}</div>
+                            )}
+                            {m.qualifications?.length > 0 && (
+                              <div><span className="font-semibold">Qualifications:</span> {m.qualifications.join(" · ")}</div>
+                            )}
+                            {m.honours?.length > 0 && (
+                              <div><span className="font-semibold">Honours:</span> {m.honours.join(" · ")}</div>
+                            )}
+                            <div className="flex flex-wrap gap-3 text-xs font-semibold">
+                              {m.orcid && <a href={`https://orcid.org/${m.orcid}`} target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:underline">ORCID: {m.orcid}</a>}
+                              {m.scholarUrl && <a href={m.scholarUrl} target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:underline">Google Scholar</a>}
+                              {m.profileUrl && <a href={m.profileUrl} target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:underline">Institutional profile</a>}
+                            </div>
+                          </div>
+                          </div>
+                        </details>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ));
+            })()}
+          </div>
 
+          <div className="mt-6 grid gap-8 md:grid-cols-2">
             <div>
               <h3 className="text-lg font-bold text-slate-900 mb-4 font-serif">Reviewers</h3>
               <div className="h-48 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-col items-center justify-center text-center p-6">

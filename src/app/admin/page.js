@@ -10,6 +10,7 @@ import {
 } from "@/data/journal";
 import Loader from "@/components/Loader";
 import PosterNotification from "@/components/PosterNotification";
+import RevisionBadge, { fileUrl } from "@/components/RevisionBadge";
 
 export default function AdminPage() {
   const [articles, setArticles] = useState([]);
@@ -132,11 +133,43 @@ export default function AdminPage() {
 
       await fetchStats();
       await fetchReviewers();
+      await fetchAttention();
 
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  // Papers no editor has viewed for a long time
+  const fetchAttention = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/articles/attention`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) setAttention(await res.json());
+    } catch (err) {
+      console.error("Error fetching papers needing attention:", err);
+    }
+  };
+
+  // Record that an editor opened a paper (resets its "not viewed" clock)
+  const markViewed = async (articleId) => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/articles/${articleId}/viewed`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
+      });
+      if (res.ok) {
+        setAttention(prev => ({ ...prev, articles: prev.articles.filter(a => a._id !== articleId) }));
+      }
+    } catch (err) {
+      console.error("Error recording view:", err);
     }
   };
 
@@ -468,6 +501,8 @@ export default function AdminPage() {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [currentArticle, setCurrentArticle] = useState(null);
   const [statusUpdate, setStatusUpdate] = useState("");
+  const [attention, setAttention] = useState({ thresholdDays: 7, articles: [] });
+  const attentionById = Object.fromEntries(attention.articles.map(a => [a._id, a]));
   const [reviewerComments, setReviewerComments] = useState("");
   
   // Assign Reviewer State
@@ -602,6 +637,7 @@ export default function AdminPage() {
   }
 
   const openReviewModal = (article) => {
+    markViewed(article._id);
     setCurrentArticle(article);
     setStatusUpdate(article.status);
     setReviewerComments(article.reviewerComments || "");
@@ -820,6 +856,8 @@ export default function AdminPage() {
     let statusMatch = true;
     if (filterStatus === "active") {
         statusMatch = !['published', 'rejected'].includes(article.status);
+    } else if (filterStatus === "attention") {
+        statusMatch = !!attentionById[article._id];
     } else {
         statusMatch = article.status === filterStatus;
     }
@@ -1024,6 +1062,7 @@ export default function AdminPage() {
 
   const statuses = [
       { id: 'active', label: 'Active' },
+      ...(attention.articles.length > 0 ? [{ id: 'attention', label: `⚠ Needs attention (${attention.articles.length})` }] : []),
       { id: 'submitted', label: 'Submitted' },
       { id: 'under_review', label: 'Under Review' },
       { id: 'revision_required', label: 'Revision Required' },
@@ -1178,6 +1217,50 @@ export default function AdminPage() {
 
       {!showInquiries ? (
         <>
+          {/* Papers not viewed by an editor for a long time */}
+          {attention.articles.length > 0 && (
+            <section className="rounded-3xl border border-amber-300 bg-amber-50 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-base font-bold text-amber-900">
+                    ⚠ {attention.articles.length} paper{attention.articles.length > 1 ? 's' : ''} not viewed by an editor for {attention.thresholdDays}+ days
+                  </div>
+                  <div className="text-xs text-amber-800">Opening a paper&apos;s review screen marks it as viewed.</div>
+                </div>
+                <button
+                  onClick={() => setFilterStatus('attention')}
+                  className="rounded-full bg-amber-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-amber-500"
+                >
+                  Show only these
+                </button>
+              </div>
+              <ul className="mt-3 space-y-1.5">
+                {attention.articles.slice(0, 5).map(item => {
+                  const full = articles.find(a => a._id === item._id);
+                  return (
+                    <li key={item._id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2 text-sm">
+                      <span className="min-w-0 truncate">
+                        <span className="mr-2 font-mono text-xs text-slate-500">{item.manuscriptId}</span>
+                        <span className="font-medium text-slate-800">{item.title}</span>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="text-xs font-bold text-amber-700">{item.daysWaiting} days</span>
+                        {full && (
+                          <button onClick={() => openReviewModal(full)} className="rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100">
+                            Open
+                          </button>
+                        )}
+                      </span>
+                    </li>
+                  );
+                })}
+                {attention.articles.length > 5 && (
+                  <li className="text-xs text-amber-800">…and {attention.articles.length - 5} more</li>
+                )}
+              </ul>
+            </section>
+          )}
+
           {/* Submissions & Reviewers Grid */}
           <section className="grid gap-6 md:grid-cols-[1.05fr_0.95fr]">
             <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_18px_60px_-50px_rgba(15,23,42,0.5)]">
@@ -1256,6 +1339,12 @@ export default function AdminPage() {
                     </div>
                     <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500 flex items-center gap-2">
                       <span className="text-slate-900 bg-slate-200 px-1.5 py-0.5 rounded">{submission.manuscriptId || 'NO ID'}</span>
+                      <RevisionBadge article={submission} className="normal-case tracking-normal" />
+                      {attentionById[submission._id] && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 normal-case tracking-normal">
+                          ⚠ Not viewed for {attentionById[submission._id].daysWaiting} days
+                        </span>
+                      )}
                       <span>{submission._id}</span>
                       <span>·</span>
                       <span>{new Date(submission.createdAt).toLocaleDateString()}</span>
@@ -1317,7 +1406,7 @@ export default function AdminPage() {
                                                 </div>
                                                 {rev.comments && (
                                                     <div className="mt-1 text-[10px] text-slate-600 bg-white p-1.5 rounded border border-slate-100 italic">
-                                                        "{rev.comments}"
+                                                        &ldquo;{rev.comments}&rdquo;
                                                     </div>
                                                 )}
                                            </div>
@@ -1623,7 +1712,7 @@ export default function AdminPage() {
                 </svg>
               </div>
               <h3 className="text-lg font-semibold text-slate-900">No inquiries found</h3>
-              <p className="text-slate-500 max-w-xs mx-auto mt-1">When users submit the "Send an Inquiry" form, those messages will appear here.</p>
+              <p className="text-slate-500 max-w-xs mx-auto mt-1">When users submit the &ldquo;Send an Inquiry&rdquo; form, those messages will appear here.</p>
             </div>
           ) : (
             <div className="grid gap-6">
@@ -1660,7 +1749,7 @@ export default function AdminPage() {
                         <svg className="absolute -top-3 left-6 w-6 h-6 text-slate-100" fill="currentColor" viewBox="0 0 24 24">
                           <path d="M12 0l-2 4h4l-2-4z" />
                         </svg>
-                        <p className="text-slate-700 text-sm italic leading-relaxed whitespace-pre-wrap">"{inquiry.message}"</p>
+                        <p className="text-slate-700 text-sm italic leading-relaxed whitespace-pre-wrap">&ldquo;{inquiry.message}&rdquo;</p>
                       </div>
                     </div>
 
@@ -1970,6 +2059,68 @@ export default function AdminPage() {
                     <p className="text-sm text-slate-500">No cover letter uploaded</p>
                   )}
                 </div>
+
+                {currentArticle.revisions?.length > 0 && (
+                  <div className="space-y-2">
+                    <h3 className="font-semibold text-lg flex items-center gap-2">
+                      Revision History <RevisionBadge article={currentArticle} />
+                    </h3>
+                    <div className="rounded-lg border border-slate-200 p-3 text-sm">
+                      <div className="flex justify-between">
+                        <span className="font-semibold text-slate-700">Original</span>
+                        <span className="text-xs text-slate-500">{new Date(currentArticle.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      {currentArticle.originalManuscriptUrl && (
+                        <a href={fileUrl(currentArticle.originalManuscriptUrl)} target="_blank" rel="noopener noreferrer" className="text-xs text-sky-600 hover:underline">
+                          Original manuscript
+                        </a>
+                      )}
+                    </div>
+                    {currentArticle.revisions.map((rev) => (
+                      <div key={rev.number} className="rounded-lg border border-violet-200 bg-violet-50/40 p-3 text-sm">
+                        <div className="flex justify-between">
+                          <span className="font-semibold text-violet-800">Revision {rev.number}</span>
+                          <span className="text-xs text-slate-500">{new Date(rev.submittedAt).toLocaleDateString()}</span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-3 text-xs">
+                          <a href={fileUrl(rev.manuscriptUrl)} target="_blank" rel="noopener noreferrer" className="text-sky-600 hover:underline">
+                            Revised manuscript
+                          </a>
+                          {rev.responseLetterUrl && (
+                            <a href={fileUrl(rev.responseLetterUrl)} target="_blank" rel="noopener noreferrer" className="text-sky-600 hover:underline">
+                              Response letter
+                            </a>
+                          )}
+                        </div>
+                        {rev.editorComments && (
+                          <div className="mt-1 text-xs text-slate-600"><span className="font-semibold">Requested:</span> {rev.editorComments}</div>
+                        )}
+                        {rev.responseText && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-xs font-semibold text-slate-600">Author&apos;s response</summary>
+                            <p className="mt-1 whitespace-pre-wrap text-xs text-slate-700">{rev.responseText}</p>
+                          </details>
+                        )}
+                        {rev.previousReviews?.length > 0 && (
+                          <details className="mt-1">
+                            <summary className="cursor-pointer text-xs font-semibold text-slate-600">
+                              Reviews of the previous version ({rev.previousReviews.length})
+                            </summary>
+                            <ul className="mt-1 space-y-1">
+                              {rev.previousReviews.map((pr, i) => (
+                                <li key={i} className="text-xs text-slate-700">
+                                  <span className="font-semibold">{reviewers.find(r => r._id === pr.user)?.name || 'Reviewer'}</span>
+                                  {pr.decision && <span className="uppercase text-[10px] ml-1 text-slate-500">[{pr.decision.replace('_', ' ')}]</span>}
+                                  {pr.comments && <span>: {pr.comments}</span>}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="space-y-4">

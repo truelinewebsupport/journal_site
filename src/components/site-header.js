@@ -27,7 +27,6 @@ export function SiteHeader() {
     const checkUser = async () => {
       // Optimistic check from localStorage
       const userStr = localStorage.getItem("user");
-      console.log("[Header] Optimistic User:", userStr); 
       if (userStr) {
         setUser(JSON.parse(userStr));
       }
@@ -43,22 +42,17 @@ export function SiteHeader() {
                 if (parsedUser.token) {
                     token = parsedUser.token;
                     localStorage.setItem("token", token); // Heal storage
-                    console.log("[Header] Recovered token from user object");
                 }
             } catch (e) {}
         }
 
-        console.log("[Header] Token:", token);
-        
         // If no token, we are definitely logged out
         if (!token) {
-             console.log("[Header] No token found, clearing user.");
              setUser(null);
              return;
         }
 
         const apiUrl = `${process.env.NEXT_PUBLIC_API_URL}/api/users/profile?t=${Date.now()}`;
-        console.log("[Header] Fetching profile from:", apiUrl);
 
         const res = await fetch(apiUrl, {
            headers: {
@@ -68,16 +62,12 @@ export function SiteHeader() {
            }
         });
         
-        console.log("[Header] Profile Response Status:", res.status);
-
         if (res.ok) {
            const userData = await res.json();
-           console.log("[Header] Profile Success:", userData);
            setUser(userData);
            localStorage.setItem("user", JSON.stringify(userData));
         } else {
            // Token invalid or expired
-           console.log("[Header] Profile Failed (Invalid/Expired Token)", res.status);
            setUser(null);
            localStorage.removeItem("user");
            localStorage.removeItem("token");

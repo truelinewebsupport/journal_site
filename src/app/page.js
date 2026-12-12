@@ -93,7 +93,7 @@ export default function Home() {
               Call for Papers - Inaugural Issue
             </div>
             <h2 className="text-3xl font-semibold md:text-4xl font-serif text-slate-900 tracking-tight leading-tight">
-              "AI-Driven Innovation across Science and Technology"
+              &ldquo;AI-Driven Innovation across Science and Technology&rdquo;
             </h2>
             <p className="text-black text-base md:text-lg leading-relaxed">
               Submit your original research by <span className="text-slate-950 font-semibold">01.06.2026</span> and benefit from a <span className="text-emerald-600 font-bold underline decoration-emerald-200 decoration-4 underline-offset-4">publication fee waiver</span>. 
@@ -220,7 +220,11 @@ export default function Home() {
               key={member.name}
               className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4"
             >
-              <div className="text-sm font-semibold text-slate-900">
+              <div className="flex items-center gap-3 text-sm font-semibold text-slate-900">
+                {member.photo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={member.photo} alt={member.name} width={40} height={40} className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-slate-200" />
+                )}
                 {member.name}
               </div>
               <div className="text-xs uppercase tracking-[0.16em] text-slate-700">

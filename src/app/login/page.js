@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -13,29 +13,39 @@ function LoginForm() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const codeExchanged = useRef(false);
 
   useEffect(() => {
-    // Handle Google Login Success
-    // Handle Google Login Success
+    // Handle Google Login Success: the backend sends a single-use code (not the token)
     const success = searchParams.get("success");
-    const token = searchParams.get("token");
+    const code = searchParams.get("code");
 
-    if (success && token) {
-      // Save token immediately
-      localStorage.setItem("token", token);
+    if (searchParams.get("error") === "google") {
+      setError("Google sign-in failed. Please try again.");
+      return;
+    }
 
-      // Fetch user details using the new token
-      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/profile`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+    if (success && code) {
+      // The code works only once; don't spend it twice if this effect re-runs
+      if (codeExchanged.current) return;
+      codeExchanged.current = true;
+
+      // Remove the code from the address bar and browser history
+      window.history.replaceState(null, "", window.location.pathname);
+
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/users/auth/exchange`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+        credentials: "include",
       })
         .then(async (res) => {
-            if (res.ok) return res.json();
-            const text = await res.text();
-            throw new Error(`Profile fetch failed: ${res.status} ${text}`);
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) return data;
+            throw new Error(data.message || `Sign-in failed (${res.status})`);
         })
         .then((data) => {
+          localStorage.setItem("token", data.token);
           localStorage.setItem("user", JSON.stringify(data));
           window.dispatchEvent(new Event("auth-change")); // Notify header
           
@@ -56,11 +66,10 @@ function LoginForm() {
           }
         })
         .catch((err) => {
-          console.error("Failed to fetch user profile", err);
           setError(`Google Login Failed: ${err.message}`);
         });
     } else if (success) {
-       setError("Login successful but token missing from URL.");
+       setError("Google sign-in did not complete. Please try again.");
     }
   }, [searchParams, router]);
 

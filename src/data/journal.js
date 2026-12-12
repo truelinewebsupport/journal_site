@@ -109,8 +109,70 @@ export const editorialBoard = [
     bio: "Dr. Ragul Sambath is a dedicated researcher and faculty member specializing in Electrical and Electronics Engineering with a strong focus on intelligent and data-driven technologies. His academic interests include AI-enabled engineering systems, smart technologies, and applied research innovation. As Editor-in-Chief, he oversees the peer-review process, editorial decisions, and quality assurance, ensuring timely and transparent publication of high-impact research.",
     focus: "AI-enabled engineering, smart technologies",
   },
-
-
+  {
+    name: "Dr. Thirunavukkarasu Pathmathas",
+    shortName: "Dr. T. Pathmathas",
+    role: "Associate Editor",
+    boardTitle: "International Editor (Associate Editor)",
+    subject: "Physics and Medical Physics",
+    section: "Science",
+    designation: "Senior Lecturer in Physics (Grade I)",
+    department: "Department of Physics, Faculty of Science",
+    institution: "University of Jaffna",
+    location: "Jaffna, Sri Lanka",
+    affiliation: "Department of Physics, Faculty of Science, University of Jaffna, Jaffna, Sri Lanka",
+    focus: "Medical Physics, Radiation Dosimetry, Computational Modelling",
+    expertise: [
+      "Medical Physics",
+      "Radiation Dosimetry",
+      "Computational Modelling",
+      "Theoretical Medical Physics",
+      "Bone Tissue Engineering",
+    ],
+    qualifications: [
+      "Ph.D. (Physics), University of Cape Town, South Africa",
+      "M.Sc. (Medical Physics), University of Peradeniya",
+      "ICTP Diploma (pre-Ph.D. programme) in Theoretical High-Energy Physics, ICTP, Trieste, Italy",
+      "B.Sc. (Hons) Physics, University of Jaffna",
+    ],
+    honours: [
+      "ICTP Associate (2023–2028)",
+      "Joseph Arenow Award for best doctoral thesis (University of Cape Town)",
+      "UNESCO Scholarship (ICTP)",
+      "Centre for Mineral Research Ph.D. Scholarship",
+    ],
+    // Pending from the editor:
+    orcid: "",
+    scholarUrl: "",
+    scopusId: "",
+    profileUrl: "",
+    photo: "/editors/pathmathas.jpg",
+  },
+  {
+    name: "Dennis Alquiroz De Jesus, LPT, TEFL, MAEd",
+    shortName: "D. A. De Jesus",
+    role: "Associate Editor",
+    boardTitle: "Associate Editor",
+    subject: "Education and Research",
+    section: "Education",
+    designation: "Academic Director",
+    department: "Academic Affairs / Research and Development",
+    institution: "Liceo de Pulilan Colleges, Inc.",
+    location: "Pulilan, Bulacan, Philippines",
+    affiliation: "Academic Affairs / Research and Development, Liceo de Pulilan Colleges, Inc., Pulilan, Bulacan, Philippines",
+    // Personal email and phone are intentionally not stored here: this file is sent to every visitor's browser
+    focus: "Education, Academic Affairs, Research and Development",
+    qualifications: [
+      "MAEd (Master of Arts in Education)",
+      "LPT (Licensed Professional Teacher)",
+      "TEFL (Teaching English as a Foreign Language)",
+    ],
+    orcid: "0009-0003-0080-0286",
+    scholarUrl: "https://scholar.google.com/citations?user=-LpDSVUAAAAJ&hl=en",
+    scopusId: "", // to be provided
+    profileUrl: "",
+    photo: "/editors/dejesus.jpg",
+  },
 ];
 
 export const reviewerPool = [

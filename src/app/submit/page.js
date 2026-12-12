@@ -492,7 +492,7 @@ function Step1({ paperType, setPaperType, title, setTitle, abstract, setAbstract
     <div className="space-y-8">
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
         <p className="text-sm text-amber-800">
-          <strong>NOTE:</strong> To ensure anonymous review, when you submit a revision do NOT place any author identifying information in the 'Response to Decision Letter' box.
+          <strong>NOTE:</strong> To ensure anonymous review, when you submit a revision do NOT place any author identifying information in the &lsquo;Response to Decision Letter&rsquo; box.
         </p>
       </div>
       
@@ -562,7 +562,7 @@ function Step2({ files, handleFileUpload, updateFileDesignation, removeFile }) {
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
         <p className="text-sm text-amber-800 font-semibold mb-2">UPLOAD INSTRUCTIONS:</p>
         <ol className="text-sm text-amber-800 list-decimal list-inside space-y-1">
-          <li>Upload your manuscript as "Main Document (PDF)" or "Main Document (Word)" as the first file.</li>
+          <li>Upload your manuscript as &ldquo;Main Document (PDF)&rdquo; or &ldquo;Main Document (Word)&rdquo; as the first file.</li>
           <li>Upload additional files selecting the appropriate designation.</li>
           <li>Maximum file size: 100MB per file.</li>
         </ol>
@@ -626,7 +626,7 @@ function Step2({ files, handleFileUpload, updateFileDesignation, removeFile }) {
 function Step3({ keywords, keywordInput, setKeywordInput, addKeyword, removeKeyword }) {
   return (
     <div className="space-y-6">
-      <p className="text-sm text-slate-600">Select your manuscript attributes/keywords. After you add your keywords, click "Save and Continue" below.</p>
+      <p className="text-sm text-slate-600">Select your manuscript attributes/keywords. After you add your keywords, click &ldquo;Save and Continue&rdquo; below.</p>
       
       <div>
         <label className="block text-sm font-semibold text-slate-900 mb-2"><span className="text-red-500">*</span> Keywords</label>
@@ -925,7 +925,7 @@ function Step6({
   return (
     <div className="space-y-8">
       <p className="text-sm text-slate-600">
-        Enter or paste your cover letter text into the "Cover Letter" box below. If you would like to attach a file containing your cover letter, click the "Select File" button. Answer any remaining questions appropriately.
+        Enter or paste your cover letter text into the &ldquo;Cover Letter&rdquo; box below. If you would like to attach a file containing your cover letter, click the &ldquo;Select File&rdquo; button. Answer any remaining questions appropriately.
       </p>
       <p className="text-xs text-red-500">* = Required Fields</p>
 
@@ -1080,7 +1080,7 @@ function Step6({
         <label className="flex items-start gap-3 p-4 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
           <input type="checkbox" checked={confirmPlagiarismPolicy} onChange={(e) => setConfirmPlagiarismPolicy(e.target.checked)} className="mt-1 w-4 h-4 text-emerald-600" />
           <span className="text-sm text-slate-700">
-            <span className="text-red-500">*</span> The journal uses automated plagiarism checking services. Any submission is subject to such a check. Confirm that you are familiar with the journal's Plagiarism Policy.
+            <span className="text-red-500">*</span> The journal uses automated plagiarism checking services. Any submission is subject to such a check. Confirm that you are familiar with the journal&rsquo;s Plagiarism Policy.
           </span>
         </label>
       </div>
@@ -1175,43 +1175,12 @@ function Step7({
     }
   };
 
-  const StepSummary = ({ stepNum, stepTitle, children }) => (
-    <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
-      <div className="bg-slate-50 px-5 py-3 border-b border-slate-200 flex justify-between items-center">
-        <span className="font-semibold text-slate-800 flex items-center gap-2">
-          <span className="text-emerald-600">✓</span> Step {stepNum}: {stepTitle}
-        </span>
-        <button onClick={() => goToStep(stepNum)} className="px-3 py-1 border border-slate-300 rounded-lg text-xs text-slate-600 hover:bg-white">✎ Edit</button>
-      </div>
-      <div className="p-5">
-        <table className="w-full">
-          <thead>
-            <tr>
-              <th className="text-left text-xs font-semibold text-slate-500 uppercase pb-2 w-1/3">Field</th>
-              <th className="text-left text-xs font-semibold text-slate-500 uppercase pb-2">Response</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {children}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-
-  const Row = ({ label, value }) => (
-    <tr>
-      <td className="py-3 text-sm font-medium text-slate-600 align-top">{label}</td>
-      <td className="py-3 text-sm text-slate-800">{value || <span className="text-slate-400 italic">Not provided</span>}</td>
-    </tr>
-  );
-
   return (
     <div className="space-y-6">
       <h2 className="text-xl font-bold text-emerald-700"><span className="text-red-500">*</span> Verify Step Information</h2>
 
       {/* Step 1 Summary */}
-      <StepSummary stepNum={1} stepTitle="Type, Title, & Abstract">
+      <StepSummary onEdit={goToStep} stepNum={1} stepTitle="Type, Title, & Abstract">
         <Row label="Manuscript Type" value={PAPER_TYPES.find(p => p.id === paperType)?.label} />
         <Row label="Title" value={title} />
         <Row label="Abstract" value={
@@ -1222,7 +1191,7 @@ function Step7({
       </StepSummary>
 
       {/* Step 2 Summary */}
-      <StepSummary stepNum={2} stepTitle="File Upload">
+      <StepSummary onEdit={goToStep} stepNum={2} stepTitle="File Upload">
         {files.map((f, i) => (
           <Row key={i} label={`File ${i + 1}`} value={<a href="#" className="text-emerald-600 hover:underline">{f.name}</a>} />
         ))}
@@ -1230,7 +1199,7 @@ function Step7({
       </StepSummary>
 
       {/* Step 3 Summary */}
-      <StepSummary stepNum={3} stepTitle="Attributes">
+      <StepSummary onEdit={goToStep} stepNum={3} stepTitle="Attributes">
         <Row label="Keywords" value={
           keywords.length > 0 ? (
             <ul className="list-disc list-inside">
@@ -1241,7 +1210,7 @@ function Step7({
       </StepSummary>
 
       {/* Step 4 Summary */}
-      <StepSummary stepNum={4} stepTitle="Authors & Institutions">
+      <StepSummary onEdit={goToStep} stepNum={4} stepTitle="Authors & Institutions">
         {authors.map((a, i) => (
           <Row key={i} label={`Author ${i + 1}`} value={
             <div>
@@ -1255,12 +1224,12 @@ function Step7({
       </StepSummary>
 
       {/* Step 5 Summary */}
-      <StepSummary stepNum={5} stepTitle="Reviewers & Editors">
+      <StepSummary onEdit={goToStep} stepNum={5} stepTitle="Reviewers & Editors">
         <Row label="Reviewers" value="See step for details" />
       </StepSummary>
 
       {/* Step 6 Summary */}
-      <StepSummary stepNum={6} stepTitle="Details & Comments">
+      <StepSummary onEdit={goToStep} stepNum={6} stepTitle="Details & Comments">
         <Row label="Cover Letter" value={coverLetterText || coverLetterFile?.name || "Not provided"} />
         <Row label="Funding" value={hasFunding ? `${funders.length} funder(s) reported` : "There are no funders to report for this submission"} />
       </StepSummary>
@@ -1303,7 +1272,7 @@ function Step7({
           ) : (
             <span className="text-amber-500 mt-0.5">○</span>
           )}
-          <span>The journal uses automated plagiarism checking services. Any submission is subject to such a check. Confirm that you are familiar with the journal's Plagiarism Policy.</span>
+          <span>The journal uses automated plagiarism checking services. Any submission is subject to such a check. Confirm that you are familiar with the journal&rsquo;s Plagiarism Policy.</span>
         </p>
       </div>
 
@@ -1330,7 +1299,7 @@ function Step7({
         <h4 className="text-sm font-semibold text-slate-900 mb-3">CONTRIBUTION OPPORTUNITY:</h4>
         <div className="bg-emerald-50 border border-sky-100 rounded-xl p-4 mb-4">
           <p className="text-sm text-emerald-800 italic">
-            "Your expertise is valuable to our community. By becoming a reviewer, you help maintain the high standards of our journal and stay at the forefront of research in your field."
+            &ldquo;Your expertise is valuable to our community. By becoming a reviewer, you help maintain the high standards of our journal and stay at the forefront of research in your field.&rdquo;
           </p>
         </div>
         <label className="flex items-start gap-3 p-4 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors group">
@@ -1505,3 +1474,35 @@ function Step7({
     </div>
   );
 }
+
+// Summary blocks for the review step (top level so React does not recreate them on every render)
+const StepSummary = ({ stepNum, stepTitle, onEdit, children }) => (
+  <div className="border border-slate-200 rounded-xl overflow-hidden mb-4">
+    <div className="bg-slate-50 px-5 py-3 border-b border-slate-200 flex justify-between items-center">
+      <span className="font-semibold text-slate-800 flex items-center gap-2">
+        <span className="text-emerald-600">✓</span> Step {stepNum}: {stepTitle}
+      </span>
+      <button onClick={() => onEdit(stepNum)} className="px-3 py-1 border border-slate-300 rounded-lg text-xs text-slate-600 hover:bg-white">✎ Edit</button>
+    </div>
+    <div className="p-5">
+      <table className="w-full">
+        <thead>
+          <tr>
+            <th className="text-left text-xs font-semibold text-slate-500 uppercase pb-2 w-1/3">Field</th>
+            <th className="text-left text-xs font-semibold text-slate-500 uppercase pb-2">Response</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {children}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+const Row = ({ label, value }) => (
+  <tr>
+    <td className="py-3 text-sm font-medium text-slate-600 align-top">{label}</td>
+    <td className="py-3 text-sm text-slate-800">{value || <span className="text-slate-400 italic">Not provided</span>}</td>
+  </tr>
+);

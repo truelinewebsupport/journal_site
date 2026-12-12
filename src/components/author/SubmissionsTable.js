@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import RevisionBadge from '@/components/RevisionBadge';
 
 export default function SubmissionsTable({ articles }) {
   if (!articles || articles.length === 0) {
@@ -37,6 +38,9 @@ export default function SubmissionsTable({ articles }) {
               <tr key={article._id} className="hover:bg-slate-50 transition-colors">
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 font-mono">
                   {article.manuscriptId || article._id.slice(-4)}
+                  <div className="mt-1">
+                    <RevisionBadge article={article} />
+                  </div>
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex flex-col">
@@ -71,9 +75,15 @@ export default function SubmissionsTable({ articles }) {
                   {/* Placeholder for activity */}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                  <Link href={`/author/submission/${article._id}`} className="text-emerald-600 hover:text-emerald-800 hover:underline">
-                    View
-                  </Link>
+                  {article.status === 'revision_required' ? (
+                    <Link href={`/author/submission/${article._id}`} className="rounded-md bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-500">
+                      Submit Revision {(article.revisionNumber || 0) + 1}
+                    </Link>
+                  ) : (
+                    <Link href={`/author/submission/${article._id}`} className="text-emerald-600 hover:text-emerald-800 hover:underline">
+                      View
+                    </Link>
+                  )}
                 </td>
               </tr>
             ))}

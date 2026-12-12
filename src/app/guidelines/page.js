@@ -165,7 +165,7 @@ export default function GuidelinesPage() {
           <div className="space-y-4">
             <h3 className="text-2xl font-semibold font-serif">Ready to publish?</h3>
             <p className="text-slate-300">
-              Join our inaugural issue: <strong>"AI-Driven Innovation across Science and Technology"</strong>. 
+              Join our inaugural issue: <strong>&ldquo;AI-Driven Innovation across Science and Technology&rdquo;</strong>. 
               Be part of the movement bridging the gap between theory and application.
             </p>
             <div className="flex flex-wrap gap-4 pt-4">
