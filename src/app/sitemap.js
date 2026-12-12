@@ -34,7 +34,8 @@ export default async function sitemap() {
 
     // Issue routes
     const issueRoutes = Array.isArray(issues) ? issues.map((issue) => ({
-      url: `${baseUrl}/current-issue?volume=${issue.volume}&issue=${issue.issue}`,
+      // "&amp;": sitemap.xml is XML, and Next.js writes this value into it without escaping
+      url: `${baseUrl}/current-issue?volume=${issue.volume}&amp;issue=${issue.issue}`,
       lastModified: new Date(issue.publicationDate || new Date()),
       changeFrequency: 'weekly',
       priority: 0.7,
