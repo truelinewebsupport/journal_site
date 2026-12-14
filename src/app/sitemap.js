@@ -1,6 +1,6 @@
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://jaeid.com';
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://journal-site-server-1.onrender.com';
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com';
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.jaeid.trueline.dpdns.org';
 
   // Static routes
   const staticRoutes = [
@@ -11,9 +11,6 @@ export default async function sitemap() {
     '/current-issue',
     '/guidelines',
     '/submit',
-    '/login',
-    '/register',
-    '/subscriptions',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
@@ -37,7 +34,8 @@ export default async function sitemap() {
 
     // Issue routes
     const issueRoutes = Array.isArray(issues) ? issues.map((issue) => ({
-      url: `${baseUrl}/current-issue?volume=${issue.volume}&issue=${issue.issue}`,
+      // "&amp;": sitemap.xml is XML, and Next.js writes this value into it without escaping
+      url: `${baseUrl}/current-issue?volume=${issue.volume}&amp;issue=${issue.issue}`,
       lastModified: new Date(issue.publicationDate || new Date()),
       changeFrequency: 'weekly',
       priority: 0.7,
