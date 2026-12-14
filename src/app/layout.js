@@ -19,7 +19,7 @@ const serif = Newsreader({
 });
 
 export const metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'),
   title: {
     default: 'Journal of AI Enabled Innovation and Discovery | JAEID',
     template: '%s | JAEID'
@@ -53,7 +53,7 @@ export const metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com',
+    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com',
     title: 'Journal of AI Enabled Innovation and Discovery',
     description: 'Open access peer-reviewed journal in artificial intelligence, machine learning, and AI-driven innovation. Monthly publication with fast peer review.',
     siteName: 'JAEID',

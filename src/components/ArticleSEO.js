@@ -37,7 +37,7 @@ export function ArticleSEO({ article }) {
       "name": "Journal of AI Enabled Innovation and Discovery",
       "logo": {
         "@type": "ImageObject",
-        "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/logo.png`
+        "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/logo.png`
       }
     },
     "isPartOf": {
@@ -50,7 +50,7 @@ export function ArticleSEO({ article }) {
         "issn": "Under process"
       }
     },
-    "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/current-issue?volume=${volume}&issue=${issue}`,
+    "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/current-issue?volume=${volume}&issue=${issue}`,
     ...(article.doi && { "identifier": article.doi }),
     ...(article.keywords && { "keywords": article.keywords.join(", ") }),
     ...(article.pdfUrl && { "encoding": {

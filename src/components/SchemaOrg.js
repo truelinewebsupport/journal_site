@@ -8,8 +8,8 @@ export function OrganizationSchema() {
     "@type": "Organization",
     "name": "Journal of AI Enabled Innovation and Discovery",
     "alternateName": "JAEID",
-    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.jaeid.com",
-    "logo": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/logo.png`,
+    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.jaieid.com",
+    "logo": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/logo.png`,
     "description": "Open access peer-reviewed journal publishing cutting-edge research in artificial intelligence, machine learning, and AI-driven innovation.",
     "contactPoint": {
       "@type": "ContactPoint",
@@ -23,7 +23,7 @@ export function OrganizationSchema() {
       // "https://linkedin.com/company/jaeid",
       // "https://www.researchgate.net/journal/JAEID"
     ],
-    "publishingPrinciples": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/about#policies`
+    "publishingPrinciples": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/about#policies`
   };
 
   return (
@@ -44,12 +44,12 @@ export function WebsiteSchema() {
     "@type": "WebSite",
     "name": "Journal of AI Enabled Innovation and Discovery",
     "alternateName": "JAEID",
-    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.jaeid.com",
+    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.jaieid.com",
     "potentialAction": {
       "@type": "SearchAction",
       "target": {
         "@type": "EntryPoint",
-        "urlTemplate": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/search?q={search_term_string}`
+        "urlTemplate": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/search?q={search_term_string}`
       },
       "query-input": "required name=search_term_string"
     }
@@ -74,18 +74,18 @@ export function PeriodicalSchema() {
     "name": "Journal of AI Enabled Innovation and Discovery",
     "alternateName": "JAEID",
     "issn": "Under process",
-    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.jaeid.com",
+    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://www.jaieid.com",
     "publisher": {
       "@type": "Organization",
       "name": "JAEID Publishing",
       "logo": {
         "@type": "ImageObject",
-        "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/logo.png`
+        "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/logo.png`
       }
     },
     "description": "Open access peer-reviewed journal publishing cutting-edge research in artificial intelligence, machine learning, and AI-driven innovation. Monthly publication.",
     "inLanguage": "en",
-    "publicationPrinciples": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}/about#policies`
+    "publicationPrinciples": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}/about#policies`
   };
 
   return (
@@ -108,7 +108,7 @@ export function BreadcrumbSchema({ items }) {
       "@type": "ListItem",
       "position": index + 1,
       "name": item.name,
-      "item": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaeid.com'}${item.url}`
+      "item": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.jaieid.com'}${item.url}`
     }))
   };
 
